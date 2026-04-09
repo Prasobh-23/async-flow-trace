@@ -2,7 +2,7 @@
 
 Trace and visualize asynchronous execution flow in Node.js applications using `async_hooks`.
 
-Understand how async operations are connected, identify performance bottlenecks, and debug complex promise chains — without modifying your code.
+Understand how async operations are connected, identify performance bottlenecks, and debug complex promise chains, without modifying your code.
 
 ---
 
