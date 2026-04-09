@@ -1,0 +1,32 @@
+{
+    "name": "async-flow-trace",
+    "version": "0.1.0",
+    "description": "Trace and visualize async execution flow in Node.js using async_hooks",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "bin": {
+        "async-flow-trace": "./bin/cli.js"
+    },
+    "files": [
+        "dist",
+        "bin"
+    ],
+    "scripts": {
+        "build": "tsc",
+        "dev": "ts-node src/bin/cli.ts"
+    },
+    "keywords": [
+        "async",
+        "async-hooks",
+        "nodejs",
+        "debug",
+        "tracing",
+        "performance"
+    ],
+    "license": "MIT",
+    "devDependencies": {
+        "@types/node": "^25.5.2",
+        "ts-node": "^10.9.2",
+        "typescript": "^6.0.2"
+    }
+}
