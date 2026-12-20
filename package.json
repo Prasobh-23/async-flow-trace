@@ -5,7 +5,8 @@
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
     "bin": {
-        "async-flow-trace": "./bin/cli.js"
+        "async-flow-trace": "./bin/cli.js",
+        "aft": "./bin/cli.js"
     },
     "files": [
         "dist",

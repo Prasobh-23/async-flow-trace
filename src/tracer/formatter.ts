@@ -8,9 +8,12 @@ const IGNORED_TYPES = new Set([
 ])
 
 const SLOW_THRESHOLD = Number(process.env.ASYNC_TRACE_MIN || 50)
+const outputFd = process.env.ASYNC_TRACE_OUTPUT
+    ? fs.openSync(process.env.ASYNC_TRACE_OUTPUT, 'a')
+    : 1
 
 function log(message: string) {
-    fs.writeSync(1, message + '\n')
+    fs.writeSync(outputFd, message + '\n')
 }
 
 export function printTree() {
