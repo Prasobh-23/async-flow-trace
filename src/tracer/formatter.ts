@@ -61,6 +61,7 @@ export function printTree() {
             }
             
             log(`${indent}${label}`)
+            if (node.source) log(`${indent}  at ${node.source.replace(/^at /, '')}`)
 
             indent += '  '
         }

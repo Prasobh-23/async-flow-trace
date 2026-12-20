@@ -5,6 +5,9 @@ const args = process.argv.slice(2)
 
 let minDuration = 50
 let traceOutput: string | undefined
+let snapshotOutput: string | undefined
+let snapshotIntervalMs = 0
+let intervalMs = 1000
 
 const filteredArgs: string[] = []
 
@@ -20,17 +23,32 @@ for (let i = 0; i < args.length; i++) {
         }
     } else if (arg.startsWith('--output=')) {
         traceOutput = arg.slice('--output='.length)
+    } else if (arg === '--snapshot') {
+        snapshotOutput = args[++i]
+        if (!snapshotOutput) {
+            console.error('Missing path after --snapshot')
+            process.exit(1)
+        }
+    } else if (arg.startsWith('--snapshot=')) {
+        snapshotOutput = arg.slice('--snapshot='.length)
+    } else if (arg.startsWith('--interval=')) {
+        intervalMs = Number(arg.slice('--interval='.length))
+    } else if (arg.startsWith('--snapshot-interval=')) {
+        snapshotIntervalMs = Number(arg.slice('--snapshot-interval='.length))
     } else {
         filteredArgs.push(arg)
     }
 }
 
-if (filteredArgs[0] === 'async') filteredArgs.shift()
+let mode = 'async'
+if (filteredArgs[0] === 'async' || filteredArgs[0] === 'memory') {
+    mode = filteredArgs.shift()!
+}
 
 const separatorIndex = filteredArgs.indexOf('--')
 
 if (separatorIndex === -1) {
-    console.error('Usage: aft async [-o <trace-file>] [--min=<ms>] -- <command>')
+    console.error('Usage: aft async [-o <trace-file>] [--min=<ms>] -- <command>\n       aft memory [-o <memory-log>] [--interval=<ms>] [--snapshot=<file>] -- <command>')
     process.exit(1)
 }
 
@@ -62,6 +80,10 @@ const child = spawn(command, commandArgs, {
         ...process.env,
         NODE_OPTIONS: newNodeOptions,
         ASYNC_TRACE_MIN: String(minDuration),
+        ASYNC_TRACE_MODE: mode,
+        ASYNC_TRACE_INTERVAL: String(intervalMs),
+        ASYNC_TRACE_SNAPSHOT_INTERVAL: String(snapshotIntervalMs),
+        ...(snapshotOutput ? { ASYNC_TRACE_SNAPSHOT: snapshotOutput } : {}),
         ...(traceOutput ? { ASYNC_TRACE_OUTPUT: traceOutput } : {})
     }
 })

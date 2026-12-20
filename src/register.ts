@@ -1,3 +1,8 @@
 import { start } from './tracer'
+import { startMemoryTrace } from './tracer/memory'
 
-start()
+if (process.env.ASYNC_TRACE_MODE === 'memory') {
+    startMemoryTrace()
+} else {
+    start()
+}

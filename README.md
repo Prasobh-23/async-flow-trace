@@ -1,89 +1,108 @@
 # async-flow-trace
 
-Trace and visualize asynchronous execution flow in Node.js applications using `async_hooks`.
+`async-flow-trace` is a command-line tool for viewing how asynchronous operations in a Node.js process trigger one another. It uses Node.js `async_hooks` and prints the relationships as a tree when the process exits.
 
-Understand how async operations are connected, identify performance bottlenecks, and debug complex promise chains, without modifying your code.
+The tool runs your application with a preload hook, so you do not need to change your application code.
 
----
+## Installation
 
-## 📥 Installation
-
-```bash
-npm install -D async-flow-trace
-```
-
-Or use directly with npx:
+Install the package globally to use the `aft` command:
 
 ```bash
-npx async-flow-trace -- node app.js
+npm install -g async-flow-trace
 ```
 
----
+The longer command name `async-flow-trace` is also available.
 
-## 🧪 Usage
+## Usage
 
-### Run any Node.js app with tracing
+Run a Node.js application and print the trace in the same terminal:
 
 ```bash
-npx async-flow-trace -- node app.js
+aft async -- node app.js
 ```
 
-### With npm scripts
+Write the trace to a file instead, so application output stays in the terminal:
 
 ```bash
-npx async-flow-trace -- npm run start:dev
+aft async -o trace.log -- node app.js
 ```
 
-### Configure slow threshold (ms)
+In another terminal, from the directory where you ran the command, follow the trace as it is written when the app exits:
 
 ```bash
-npx async-flow-trace --min=100 -- node app.js
+tail -f trace.log
 ```
 
----
+Set the duration threshold for the slow-operation marker (default: 50 ms):
 
-## 🌳 Example Output
-
+```bash
+aft async --min=100 -- node app.js
 ```
-🌳 Async Tree:
 
-Timeout (114ms) ⚠
+Each async resource also includes a source location when Node.js provides one. This points to the file and line where the resource was created. Capturing locations adds overhead, so use tracing for development and debugging.
+
+You can also trace an npm script:
+
+```bash
+aft async -- npm run start:dev
+```
+
+For an uninstalled package, use `npx`:
+
+```bash
+npx async-flow-trace async -- node app.js
+```
+
+## Example output
+
+```text
+Async Tree:
+
+Timeout (114ms) [slow]
   PROMISE (3ms)
     PROMISE (2ms)
 ```
 
----
+## What it shows
 
-## ✨ Features
+The tracer records asynchronous resources and their parent-child relationships. For example, it can show promises created during a timer callback as descendants of that timer.
 
-* 🔍 Tracks async operations using `async_hooks`
-* 🌳 Visualizes async execution as a tree
-* ⏱ Measures execution time of async tasks
-* ⚠ Highlights slow operations
-* ⚡ Works without modifying application code
+The duration shown is an approximate time associated with each resource's async lifecycle. It is useful as context when reading the tree, but it is not a reliable application performance profile.
 
----
+## Memory mode
 
-## ⚙️ How It Works
+Sample heap and process memory while an application runs:
 
-The tool hooks into Node.js async lifecycle events and builds a parent-child graph of async operations.
-This graph is then rendered as a readable tree with timing information.
+```bash
+aft memory -o memory.log -- node app.js
+```
 
----
+The log includes heap usage, allocated heap size, and resident memory (RSS). Change the sampling interval with `--interval` in milliseconds (default: 1000):
 
-## ⚠️ Notes
+```bash
+aft memory --interval=500 -- node app.js
+```
 
-* Intended for **development/debugging**, not production use
-* May add slight overhead due to tracing
+Save a heap snapshot when the application exits:
 
----
+```bash
+aft memory -o memory.log --snapshot=heap.heapsnapshot -- node app.js
+```
 
-## 📌 Status
+To capture snapshots periodically as well as at exit, set `--snapshot-interval` in milliseconds:
 
-Early version (v0.1.0). Feedback and contributions are welcome.
+```bash
+aft memory --snapshot=heap.heapsnapshot --snapshot-interval=30000 -- node app.js
+```
 
----
+Periodic snapshots are named `heap-1.heapsnapshot`, `heap-2.heapsnapshot`, and so on; the final snapshot is `heap.heapsnapshot`. Open them in Chrome DevTools under **Memory** to inspect objects and compare what grew. Snapshot creation can briefly pause the application and use substantial disk space. A snapshot shows what is retained at that moment; it does not identify the exact line that allocated each object.
 
-## 📄 License
+## Notes
+
+- Intended for development and debugging.
+- Tracing adds overhead and can produce large output for applications that create many asynchronous resources.
+
+## License
 
 MIT

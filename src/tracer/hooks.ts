@@ -5,12 +5,24 @@ import { AsyncNode } from './types'
 export function createHook() {
     return asyncHooks.createHook({
         init(asyncId, type, triggerAsyncId) {
+            const source = new Error().stack
+                ?.split('\n')
+                .slice(2)
+                .map((line) => line.trim())
+                .find((line) =>
+                    !line.includes('node:') &&
+                    !line.includes('(<anonymous>)') &&
+                    !line.includes('/src/tracer/hooks') &&
+                    !line.includes('/dist/src/tracer/hooks')
+                )
+
             const node: AsyncNode = {
                 id: asyncId,
                 parentId: triggerAsyncId || null,
                 type,
                 startTime: Date.now(),
-                children: []
+                children: [],
+                source
             }
 
             addNode(node)
