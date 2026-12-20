@@ -22,6 +22,20 @@ Run a Node.js application and print the trace in the same terminal:
 aft async -- node app.js
 ```
 
+By default, the tree is printed when the application exits. For a long-running app, use live mode to write each completed callback as it happens:
+
+```bash
+aft async --live -o /tmp/aft-trace.log -- node app.js
+```
+
+Follow the trace from another terminal:
+
+```bash
+tail -f /tmp/aft-trace.log
+```
+
+Live entries show callback execution time and the callback name when Node.js exposes it. Otherwise, they show where the async resource was scheduled. Tree entries distinguish callback execution time from the resource's lifetime. The slow marker applies to callback execution time.
+
 Write the trace to a file instead, so application output stays in the terminal:
 
 ```bash

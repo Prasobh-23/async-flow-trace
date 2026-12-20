@@ -1,7 +1,11 @@
-setTimeout(() => {
+function onTimeout() {
     console.log('Timeout executed')
 
-    Promise.resolve().then(() => {
-        console.log('Promise resolved')
-    })
-}, 100)
+    Promise.resolve().then(onPromiseResolved)
+}
+
+function onPromiseResolved() {
+    console.log('Promise resolved')
+}
+
+setTimeout(onTimeout, 100)

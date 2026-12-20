@@ -14,7 +14,7 @@ export function start() {
     log('[async-flow-trace] Tracing started...')
 
     process.on('exit', () => {
-        printTree()
+        if (process.env.ASYNC_TRACE_LIVE !== '1') printTree()
     })
 }
 

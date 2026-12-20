@@ -10,6 +10,7 @@ let traceOutput: string | undefined
 let snapshotOutput: string | undefined
 let snapshotIntervalMs = 0
 let intervalMs = 1000
+let live = false
 
 const filteredArgs: string[] = []
 
@@ -39,6 +40,8 @@ for (let i = 0; i < args.length; i++) {
         intervalMs = Number(arg.slice('--interval='.length))
     } else if (arg.startsWith('--snapshot-interval=')) {
         snapshotIntervalMs = Number(arg.slice('--snapshot-interval='.length))
+    } else if (arg === '--live') {
+        live = true
     } else {
         filteredArgs.push(arg)
     }
@@ -79,12 +82,13 @@ const newNodeOptions = `${existingNodeOptions} --require ${require.resolve('../r
 
 const child = spawn(command, commandArgs, {
     stdio: 'inherit',
-    shell: true,
+    shell: false,
     env: {
         ...process.env,
         NODE_OPTIONS: newNodeOptions,
         ASYNC_TRACE_MIN: String(minDuration),
         ASYNC_TRACE_MODE: mode,
+        ASYNC_TRACE_LIVE: live ? '1' : '0',
         ASYNC_TRACE_INTERVAL: String(intervalMs),
         ASYNC_TRACE_SNAPSHOT_INTERVAL: String(snapshotIntervalMs),
         ...(snapshotOutput ? { ASYNC_TRACE_SNAPSHOT: snapshotOutput } : {}),
