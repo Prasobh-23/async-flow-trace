@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process'
 import * as fs from 'node:fs'
+import * as os from 'node:os'
+import * as path from 'node:path'
 
 const args = process.argv.slice(2)
 
@@ -24,10 +26,12 @@ for (let i = 0; i < args.length; i++) {
     } else if (arg.startsWith('--output=')) {
         traceOutput = arg.slice('--output='.length)
     } else if (arg === '--snapshot') {
-        snapshotOutput = args[++i]
-        if (!snapshotOutput) {
-            console.error('Missing path after --snapshot')
-            process.exit(1)
+        const nextArg = args[i + 1]
+        if (nextArg && nextArg !== '--' && !nextArg.startsWith('-')) {
+            snapshotOutput = args[++i]
+        } else {
+            const snapshotDir = fs.mkdtempSync(path.join(os.tmpdir(), 'async-flow-trace-'))
+            snapshotOutput = path.join(snapshotDir, 'heap.heapsnapshot')
         }
     } else if (arg.startsWith('--snapshot=')) {
         snapshotOutput = arg.slice('--snapshot='.length)

@@ -84,16 +84,22 @@ The log includes heap usage, allocated heap size, and resident memory (RSS). Cha
 aft memory --interval=500 -- node app.js
 ```
 
-Save a heap snapshot when the application exits:
+Save a heap snapshot when the application exits. With no path, the CLI creates a unique folder under the operating system's temporary directory and prints the snapshot path:
 
 ```bash
-aft memory -o memory.log --snapshot=heap.heapsnapshot -- node app.js
+aft memory --snapshot -- node app.js
+```
+
+To choose a path yourself:
+
+```bash
+aft memory --snapshot=heap.heapsnapshot -- node app.js
 ```
 
 To capture snapshots periodically as well as at exit, set `--snapshot-interval` in milliseconds:
 
 ```bash
-aft memory --snapshot=heap.heapsnapshot --snapshot-interval=30000 -- node app.js
+aft memory --snapshot --snapshot-interval=30000 -- node app.js
 ```
 
 Periodic snapshots are named `heap-1.heapsnapshot`, `heap-2.heapsnapshot`, and so on; the final snapshot is `heap.heapsnapshot`. Open them in Chrome DevTools under **Memory** to inspect objects and compare what grew. Snapshot creation can briefly pause the application and use substantial disk space. A snapshot shows what is retained at that moment; it does not identify the exact line that allocated each object.
